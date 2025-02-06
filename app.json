@@ -2,25 +2,26 @@
   "expo": {
     "name": "joeys",
     "slug": "joyes",
-    "version": "1.0.5",
+    "version": "1.0.8",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/logo.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
     "splash": {
-      "image": "./assets/splash.png",
+      "image": "./assets/logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#f9fa32"
     },
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/logo.png",
+        "backgroundColor": "#f9fa32"
       },
-      "package": "com.suguna.app.joyes"
+      "package": "com.suguna.app.joyes",
+      "usesCleartextTraffic": true
     },
     "web": {
       "bundler": "metro",

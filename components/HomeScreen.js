@@ -18,8 +18,12 @@ import { WebView } from 'react-native-webview';
 import { Audio } from 'expo-av';
 import AppData from './AppData';
 import ApiService from './ApiService';
-import Slider from '@react-native-community/slider';
+
+import MusicPlayer from './MusicPlayer';
+import AudioPlayer from "./audioplayer"
+
 const { width } = Dimensions.get('window');
+
 
 const HomeScreen = ({ navigation }) => {
   const [videoUrl, setVideoUrl] = useState('');
@@ -139,8 +143,13 @@ const HomeScreen = ({ navigation }) => {
         type: 'audio/mpeg',
         name: 'audio.mp3'
       };
-  
+  // Ensure the audio URL uses HTTPS
+  if (audioFileData.uri.startsWith('file://')) {
+    audioFileData.uri = audioFileData.uri.replace('file://', 'https://');
+  }
+  console.log("rithka", audioFileData.uri); // Log the audio file data for debugging
       const response = await ApiService.postUploadAudio(audioFileData);
+      console.log("Response salath:", response); // Log the response for debugging
   
       if (response.status === 201 || response.status === 200) {
         Alert.alert('Success', 'Audio uploaded successfully!');
@@ -156,32 +165,7 @@ const HomeScreen = ({ navigation }) => {
       setUploadProgress(0);
     }
   };
-
-
-
-  // Fetch the latest audio file on component mount
-  // const fetchLatestAudio = async () => {
-  //   try {
-  //     const response = await ApiService.getLatestAudio();
-  //     console.log("Response:", response); // Log the response for debugging
   
-  //     // Access the fileUrl from the response data
-  //     if (response && response.data && response.data.fileUrl) {
-  //       const audioUrl = response.data.fileUrl;
-  //       const audioFileName = response.data.filename;
-  //       setAudioUrl(audioUrl);
-  //       console.log(audioUrl);
-
-  //       setAudioFileName(audioFileName);
-  //     } else {
-  //       Alert.alert('Error', 'No audio file found.');
-  //     }
-  //   } catch (error) {
-  //     console.error('Error fetching latest audio:', error);
-  //     Alert.alert('Error', 'Unable to fetch the latest audio file. Please try again.');
-  //   }
-  // };
-
   // new 
   const fetchLatestAudio = async () => {
     try {
@@ -190,10 +174,16 @@ const HomeScreen = ({ navigation }) => {
   
       // Access the fileUrl from the response data
       if (response && response.data && response.data.fileUrl) {
-        const audioUrl = response.data.fileUrl;
+        let audioUrl = response.data.fileUrl;
+        if (audioUrl.startsWith('http://')) {
+          audioUrl = audioUrl.replace('http://', 'https://');
+        }
         const audioFileName = response.data.filename;
         setAudioUrl(audioUrl);
-        console.log(audioUrl);
+
+
+        console.log("sugan ", audioUrl);
+        console.log(audioFileName);
   
         setAudioFileName(audioFileName);
       } else {
@@ -273,107 +263,68 @@ const HomeScreen = ({ navigation }) => {
     return null;
   };
 
-  // Function to play or pause audio
+  // new 1
+
   // const handleAudioPlayback = async (audioUrl) => {
   //   try {
-  //     if (isPlaying) {
-  //       await soundRef.current.pauseAsync(); // Pause if currently playing
-  //       setIsPlaying(false);
-  //     } else {
-  //       if (soundRef.current) {
-  //         // If sound is already loaded, just play it
-  //         await soundRef.current.playAsync();
-  //       } else {
-  //         // Create a new sound object
-  //         const { sound: newSound } = await Audio.Sound.createAsync({ uri: audioUrl });
-  //         soundRef.current = newSound;
-  //         await newSound.playAsync();
-  //         newSound.setOnPlaybackStatusUpdate((status) => {
-  //           if (status.isLoaded) {
-  //             setCurrentPosition(status.positionMillis);
-  //             setDuration(status.durationMillis);
-  //           } else if (status.error) {
-  //             console.error(`Playback error: ${status.error}`);
-  //             Alert.alert('Playback Error', 'An error occurred while playing audio.');
-  //           }
-  //         });
+  //     // Create a new sound object
+  //     const { sound: newSound } = await Audio.Sound.createAsync(
+  //       { uri: audioUrl },
+  //       { shouldPlay: true }
+  //     );
+  //     soundRef.current = newSound;
+  //     await newSound.playAsync();
+      
+  //     // Set playback status update to handle position and duration
+  //     newSound.setOnPlaybackStatusUpdate((status) => {
+  //       if (status.isLoaded) {
+  //         setCurrentPosition(status.positionMillis);
+  //         setDuration(status.durationMillis);
+  //       } else if (status.error) {
+  //         console.error(`Playback error: ${status.error}`);
+  //         Alert.alert('Playback Error', 'An error occurred while playing audio.');
   //       }
-  //       setIsPlaying(true);
-  //     }
+  //     });
+  
+  //     setIsPlaying(true);
   //   } catch (error) {
   //     console.error("Error in audio playback:", error);
   //     Alert.alert('Playback Error', 'An error occurred while playing audio.');
   //   }
   // };
-  
-  // new 
-  const handleAudioPlayback = async (audioUrl) => {
-    try {
-      if (isPlaying) {
-        await soundRef.current.pauseAsync(); // Pause if currently playing
-        setIsPlaying(false);
-      } else {
-        if (soundRef.current) {
-          // If sound is already loaded, just play it
-          await soundRef.current.playAsync();
-        } else {
-          // Create a new sound object
-          const { sound: newSound } = await Audio.Sound.createAsync(
-            { uri: audioUrl },
-            { shouldPlay: true }
-          );
-          soundRef.current = newSound;
-          await newSound.playAsync();
-          newSound.setOnPlaybackStatusUpdate((status) => {
-            if (status.isLoaded) {
-              setCurrentPosition(status.positionMillis);
-              setDuration(status.durationMillis);
-            } else if (status.error) {
-              console.error(`Playback error: ${status.error}`);
-              Alert.alert('Playback Error', 'An error occurred while playing audio.');
-            }
-          });
-        }
-        setIsPlaying(true);
-      }
-    } catch (error) {
-      console.error("Error in audio playback:", error);
-      Alert.alert('Playback Error', 'An error occurred while playing audio.');
-    }
-  };
 
   // Update audio position based on slider
-  const handleSliderValueChange = async (value) => {
-    if (soundRef.current) {
-      const newPosition = value * duration; // Convert to milliseconds
-      await soundRef.current.setPositionAsync(newPosition);
-      setCurrentPosition(newPosition);
-    }
-  };
+  // const handleSliderValueChange = async (value) => {
+  //   if (soundRef.current) {
+  //     const newPosition = value * duration; // Convert to milliseconds
+  //     await soundRef.current.setPositionAsync(newPosition);
+  //     setCurrentPosition(newPosition);
+  //   }
+  // };
 
-  const handleSliderComplete = async (value) => {
-    if (soundRef.current) {
-      const newPosition = value * duration; // Convert to milliseconds
-      await soundRef.current.setPositionAsync(newPosition);
-      setCurrentPosition(newPosition);
-    }
-  };
+  // const handleSliderComplete = async (value) => {
+  //   if (soundRef.current) {
+  //     const newPosition = value * duration; // Convert to milliseconds
+  //     await soundRef.current.setPositionAsync(newPosition);
+  //     setCurrentPosition(newPosition);
+  //   }
+  // };
 
-  useEffect(() => {
-    const configureAudio = async () => {
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: false,
-        interruptionModeIOS: Audio.INTERRUPTION_MODE_IOS_DO_NOT_MIX,
-        playsInSilentModeIOS: true,
-        shouldDuckAndroid: true,
-        interruptionModeAndroid: Audio.INTERRUPTION_MODE_ANDROID_DO_NOT_MIX,
-        playThroughEarpieceAndroid: false,
-        staysActiveInBackground: true, // Allow background playback
-      });
-    };
+  // useEffect(() => {
+  //   const configureAudio = async () => {
+  //     await Audio.setAudioModeAsync({
+  //       allowsRecordingIOS: false,
+  //       interruptionModeIOS: Audio.INTERRUPTION_MODE_IOS_DO_NOT_MIX,
+  //       playsInSilentModeIOS: true,
+  //       shouldDuckAndroid: true,
+  //       interruptionModeAndroid: Audio.INTERRUPTION_MODE_ANDROID_DO_NOT_MIX,
+  //       playThroughEarpieceAndroid: false,
+  //       staysActiveInBackground: true, // Allow background playback
+  //     });
+  //   };
   
-    configureAudio();
-  }, []);
+  //   configureAudio();
+  // }, []);
 
   // Function to seek audio backward by 10 seconds
   // const seekBackward = async () => {
@@ -462,26 +413,26 @@ useEffect(() => {
 }, []);
 
   
-useEffect(() => {
-  if (isPlaying && soundRef.current) {
-    const interval = setInterval(async () => {
-      const { positionMillis } = await soundRef.current.getStatusAsync();
-      setCurrentPosition(positionMillis);
-    }, 1000);
-    setPlaybackUpdateInterval(interval);
-  } else if (playbackUpdateInterval) {
-    clearInterval(playbackUpdateInterval);
-  }
+// useEffect(() => {
+//   if (isPlaying && soundRef.current) {
+//     const interval = setInterval(async () => {
+//       const { positionMillis } = await soundRef.current.getStatusAsync();
+//       setCurrentPosition(positionMillis);
+//     }, 1000);
+//     setPlaybackUpdateInterval(interval);
+//   } else if (playbackUpdateInterval) {
+//     clearInterval(playbackUpdateInterval);
+//   }
 
-  return () => clearInterval(playbackUpdateInterval);
-}, [isPlaying]);
+//   return () => clearInterval(playbackUpdateInterval);
+// }, [isPlaying]);
 
  
 
   const [latestRecord, setLatestRecord] = useState(null);
   const fullName = AppData.getFullName();
   const [loading, setLoading] = useState(true);
-   const [error, setError] = useState(null);
+  const [error, setError] = useState(null);
   useEffect(() => {
     const fetchAttendance = async () => {
       try {
@@ -608,7 +559,12 @@ useEffect(() => {
             <Text style={styles.activityText}>Child Observations</Text>
           </TouchableOpacity>
 
-          {/* Song of the Day */}
+
+
+
+
+          
+          
           <View style={styles.songLayout}>
             <View style={styles.songRow}>
               <Image source={require('../assets/icon_song.png')} style={styles.songImage} />
@@ -625,34 +581,10 @@ useEffect(() => {
                 <ProgressBar progress={uploadProgress} color="#1B97BB" style={styles.uploadProgressBar} />
               </View>
             )}
-            <Text style={styles.songName}>{audioFileName || 'No song selected'}</Text>
-            <Slider
-              style={styles.slider}
-              minimumValue={0}
-              maximumValue={1}
-              value={duration ? currentPosition / duration : 0}
-              onValueChange={handleSliderValueChange}
-              onSlidingComplete={handleSliderComplete}
-              minimumTrackTintColor='#1B97BB'
-              maximumTrackTintColor='#1B97BB'
-              thumbTintColor='#1B97BB' />
-            <View style={styles.progressText}>
-              <Text>{`${Math.floor(currentPosition / 60000)}:${((currentPosition % 60000) / 1000).toFixed(0).padStart(2, '0')}`}</Text>
-              <Text>{`${Math.floor(duration / 60000)}:${((duration % 60000) / 1000).toFixed(0).padStart(2, '0')}`}</Text>
-            </View>
-            {/* Audio Player Controls */}
-            <View style={styles.audioPlayer}>
-              <TouchableOpacity onPress={seekBackward}>
-                <Image source={require('../assets/previous.png')} style={styles.audioButton} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => handleAudioPlayback(audioUrl)}>
-                <Image source={isPlaying ? require('../assets/pause.png') : require('../assets/play.png')} style={styles.audioButton} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={seekForward}>
-                <Image source={require('../assets/next.png')} style={styles.audioButton} />
-              </TouchableOpacity>
-            </View>
           </View>
+          <AudioPlayer/>
+
+          
 
           
 
@@ -804,7 +736,8 @@ const styles = StyleSheet.create({
     marginEnd: 10,
   },
   songText: {
-    fontSize: 18,
+    fontSize: 28,
+    padding: 15,
     color: '#1B97BB',
     fontWeight: 'bold',
     flex: 1,
