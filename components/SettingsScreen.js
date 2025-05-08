@@ -3,14 +3,20 @@ import { View, Text, Image, Switch, StyleSheet, TouchableOpacity, ScrollView, Sa
 import * as Location from 'expo-location';
 import { Audio } from 'expo-av';
 import * as MediaLibrary from 'expo-media-library';
+import AppData from './AppData';
 
 const SettingsScreen = ({ navigation }) => {
   const [locationPermission, setLocationPermission] = useState(false);
   const [microphonePermission, setMicrophonePermission] = useState(false);
   const [storagePermission, setStoragePermission] = useState(false);
+  const [role, setRole] = useState(null);
+  
 
   useEffect(() => {
     checkPermissions();
+    const userRole = AppData.getRole();
+    setRole(userRole);
+
   }, []);
 
   const checkPermissions = async () => {
@@ -94,20 +100,47 @@ const SettingsScreen = ({ navigation }) => {
 
       {/* Scrollable Content */}
       <ScrollView contentContainerStyle={styles.content}>
-        {/* Location Permission Toggle */}
-        <View style={styles.permissionLayout}>
-          <Text style={styles.permissionLabel}>Location Permission</Text>
-          <Switch
-            value={locationPermission}
-            onValueChange={() =>
-              handlePermissionToggle('location', !locationPermission, setLocationPermission)
-            }
-            thumbColor={locationPermission ? '#1B97BB' : '#ccc'}
-          />
-        </View>
+        {(role === 'admin' || role === 'teacher') && (
+          <>
+            {/* Location Permission Toggle */}
+            <View style={styles.permissionLayout}>
+              <Text style={styles.permissionLabel}>Location Permission</Text>
+              <Switch
+                value={locationPermission}
+                onValueChange={() =>
+                  handlePermissionToggle('location', !locationPermission, setLocationPermission)
+                }
+                thumbColor={locationPermission ? '#1B97BB' : '#ccc'}
+              />
+            </View>
 
-        {/* Microphone Permission Toggle */}
-        <View style={styles.permissionLayout}>
+            {/* Microphone Permission Toggle */}
+            <View style={styles.permissionLayout}>
+              <Text style={styles.permissionLabel}>Microphone Permission</Text>
+              <Switch
+                value={microphonePermission}
+                onValueChange={() =>
+                  handlePermissionToggle('microphone', !microphonePermission, setMicrophonePermission)
+                }
+                thumbColor={microphonePermission ? '#1B97BB' : '#ccc'}
+              />
+            </View>
+
+            {/* Storage Permission Toggle */}
+            <View style={styles.permissionLayout}>
+              <Text style={styles.permissionLabel}>Storage Permission</Text>
+              <Switch
+                value={storagePermission}
+                onValueChange={() =>
+                  handlePermissionToggle('storage', !storagePermission, setStoragePermission)
+                }
+                thumbColor={storagePermission ? '#1B97BB' : '#ccc'}
+              />
+            </View>
+          </>
+        )}
+
+        {/* <View style={styles.permissionLayout}>
           <Text style={styles.permissionLabel}>Microphone Permission</Text>
           <Switch
             value={microphonePermission}
@@ -116,10 +149,10 @@ const SettingsScreen = ({ navigation }) => {
             }
             thumbColor={microphonePermission ? '#1B97BB' : '#ccc'}
           />
-        </View>
+        </View> */}
 
         {/* Storage Permission Toggle */}
-        <View style={styles.permissionLayout}>
+        {/* <View style={styles.permissionLayout}>
           <Text style={styles.permissionLabel}>Storage Permission</Text>
           <Switch
             value={storagePermission}
@@ -128,7 +161,7 @@ const SettingsScreen = ({ navigation }) => {
             }
             thumbColor={storagePermission ? '#1B97BB' : '#ccc'}
           />
-        </View>
+        </View> */}
 
         {/* Change Password Label */}
         <TouchableOpacity onPress={() => navigation.navigate('ChangePasswordScreen')}>

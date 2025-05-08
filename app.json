@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "joeys",
+    "name": "JOEY",
     "slug": "joyes",
     "version": "1.0.8",
     "orientation": "portrait",
-    "icon": "./assets/logo.png",
+    "icon": "./assets/logo1.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
     "splash": {
@@ -13,7 +13,16 @@
       "backgroundColor": "#f9fa32"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.joey.ios",
+      "splash": {
+        "image": "./assets/logo.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#f9fa32"
+      },
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -45,4 +54,3 @@
     }
   }
 }
-

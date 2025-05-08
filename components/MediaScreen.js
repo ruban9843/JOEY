@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image, SafeAreaView, FlatList, Button, Dimensions } from 'react-native';
 import RNPickerSelect from 'react-native-picker-select'; 
+import {Picker} from '@react-native-picker/picker';
+import {DropDownPicker} from 'react-native-dropdown-picker';
 import * as ImagePicker from 'expo-image-picker';
 import * as MediaLibrary from 'expo-media-library';
 import ApiService from './ApiService';

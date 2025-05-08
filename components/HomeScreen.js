@@ -19,7 +19,7 @@ import { Audio } from 'expo-av';
 import AppData from './AppData';
 import ApiService from './ApiService';
 
-import MusicPlayer from './MusicPlayer';
+
 import AudioPlayer from "./audioplayer"
 
 const { width } = Dimensions.get('window');
@@ -635,6 +635,13 @@ useEffect(() => {
                   setShowWebView(false);
                   Alert.alert('Error', 'Error loading video. Please try again.');
                 }}
+                onShouldStartLoadWithRequest={(request) => {
+                  // Block navigation to non-embed YouTube URLs
+                  if (!request.url.startsWith('https://www.youtube.com/embed/')) {
+                    return false;
+                  }
+                  return true;
+                }}
               />
               )}
           </View>
@@ -847,11 +854,3 @@ const styles = StyleSheet.create({
 });
 
 export default HomeScreen;
-
-
-
-
-
-
-
-
