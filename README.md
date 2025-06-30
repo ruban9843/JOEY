@@ -1,50 +1,168 @@
-# Welcome to your Expo app 👋
+# Jolly Joeys Mobile App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Welcome to the **Jolly Joeys** mobile application!  
+This app is designed for students, teachers, and admins to manage daily school activities, attendance, reports, notifications, and more.
 
-## Get started
+---
 
-1. Install dependencies
+## 🌟 Features
 
-   ```bash
-   npm install
-   ```
+- **Role-based Home Screens** (Student, Teacher, Admin)
+- **Attendance Management** (Check-in, status, history)
+- **Daily Reports** (Joeys Daily Report, Child Observations)
+- **Media Uploads** (Audio "Song of the Day", YouTube video "Story of the Day")
+- **Notifications** (Work updates, general alerts)
+- **Profile Management** (Edit, view, upload medical details)
+- **Feedback & Contact** (Feedback form, contact us)
+- **Crew & Sibling Management** (Add/view crew members, sibling details)
+- **Secure Authentication** (Login, forgot password, OTP verification, password reset)
+- **Settings & Privacy** (Change password, privacy policy)
 
-2. Start the app
+---
 
-   ```bash
-    npx expo start
-   ```
+## 📱 Download
 
-In the output, you'll find options to open the app in a
+**Get the Jolly Joeys app on Google Play:**  
+[https://play.google.com/store/apps/details?id=com.suguna.app.joyes&pcampaignid=web_share](https://play.google.com/store/apps/details?id=com.suguna.app.joyes&pcampaignid=web_share)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+---
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## 🗂️ Project Structure
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+final_joeys/
+│
+├── app/
+│   └── index.js                # Main App entry point, navigation setup
+│
+├── components/
+│   ├── ApiClient.js            # Axios instance, base URL (ngrok HTTPS)
+│   ├── ApiService.js           # All API calls (attendance, reports, media, etc.)
+│   ├── AppData.js              # In-memory user/session data
+│   ├── audioplayer.js          # Audio player component
+│   ├── HomeScreen.js           # Main dashboard (role-based)
+│   ├── LoginScreen.js          # Login UI & logic
+│   ├── ForgotScreen.js         # Forgot password (OTP request)
+│   ├── OtpVerificationScreen.js# OTP input & verification
+│   ├── ResetPasswordScreen.js  # Password reset UI
+│   ├── ProfileScreen.js        # User profile (edit/view)
+│   ├── NotificationScreen.js   # Notifications & work updates
+│   ├── CheckedInScreen.js      # Attendance for teachers/admins
+│   ├── StudentCheckedInScreen.js # Attendance for students
+│   ├── JoeysDailyReportScreen.js # Daily report (teacher/admin)
+│   ├── StudentJoeysDailyReportScreen.js # Daily report (student)
+│   ├── ChildObservationScreen.js # Child observations (teacher/admin)
+│   ├── StudentObsScreen.js     # Child observations (student)
+│   ├── TeacherWorkUpdatesScreen.js # Work updates (teacher)
+│   ├── AdminWorkUpdatesScreen.js   # Work updates (admin)
+│   ├── CrewMembersScreen.js    # Crew members management
+│   ├── SiblingsScreen.js       # Sibling details
+│   ├── FeedbackScreen.js       # Feedback form
+│   ├── ContactUsScreen.js      # Contact info
+│   ├── MenuScreen.js           # Side menu
+│   ├── SettingsScreen.js       # Settings
+│   ├── ChangePasswordScreen.js # Change password
+│   ├── PasswordRequirement.js  # Password rules
+│   ├── MediaScreen.js          # Media gallery
+│   ├── WelcomeScreen.js        # Welcome splash
+│   └── EntryAnimatedScreen.js  # Entry animation
+│
+├── assets/                     # Images, icons, logo, etc.
+│
+└── README.md                   # This file
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
+## 🚀 Getting Started
 
-To learn more about developing your project with Expo, look at the following resources:
+### 1. **Clone the Repository**
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+git clone https://github.com/yourusername/jolly-joeys-app.git
+cd jolly-joeys-app/final_joeys
+```
 
-## Join the community
+### 2. **Install Dependencies**
 
-Join our community of developers creating universal apps.
+```bash
+npm install
+# or
+yarn install
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### 3. **Configure Backend (ngrok)**
+
+- The app connects to a backend server via **ngrok** for HTTPS support.
+- Update the `BASE_URL` in `components/ApiClient.js` if your ngrok URL changes:
+
+```js
+const BASE_URL = 'https://your-ngrok-url.ngrok-free.app/';
+```
+
+### 4. **Run the App**
+
+```bash
+npx expo start
+```
+
+- Scan the QR code with Expo Go or run on an emulator.
+
+---
+
+## 🔒 Authentication Flow
+
+- **Login:** Email & password, with persistent login via AsyncStorage.
+- **Forgot Password:** Request OTP, verify OTP, reset password.
+- **Role-based Navigation:** Student, Teacher, Admin see different screens and actions.
+
+---
+
+## 📡 API & Data Flow
+
+- All API calls are centralized in `ApiService.js`.
+- Uses Axios (`ApiClient.js`) with ngrok HTTPS endpoint.
+- Handles attendance, reports, notifications, uploads, and more.
+
+---
+
+## 🖼️ Media & File Uploads
+
+- **Audio:** Upload and play "Song of the Day" (admin/teacher only).
+- **Video:** Post YouTube links for "Story of the Day".
+- **Profile Photo & Medical Details:** Upload and view (PDF supported).
+
+---
+
+## 📝 Customization
+
+- **Colors, icons, and branding** can be changed in the `assets/` folder and style files.
+- **Navigation** is handled in `app/index.js` using React Navigation.
+
+---
+
+## 🛠️ Developer Notes
+
+- **React Native** with Expo for rapid development.
+- **AsyncStorage** for persistent login/session.
+- **Role-based UI**: All screens check user role for access.
+- **Error handling** and user feedback via alerts and loading indicators.
+
+---
+
+## 🤝 Contributing
+
+Pull requests are welcome!  
+Please open an issue first to discuss any major changes.
+
+---
+
+## 📞 Support
+
+For questions or support, contact:  
+**ruban984301@gmail.com** (previous developer)  
+or open an issue.
+
+---
+
+**Enjoy using Jolly Joeys!**
