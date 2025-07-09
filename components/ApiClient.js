@@ -8,6 +8,8 @@ import axios from 'axios';
 
 //https://joeys.in
 // https://curious-endlessly-shrew.ngrok-free.app/
+//http://192.250.228.164:5000/
+
 
 const BASE_URL ='https://curious-endlessly-shrew.ngrok-free.app/';
 

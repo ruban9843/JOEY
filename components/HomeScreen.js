@@ -10,7 +10,8 @@ import {
   Dimensions,
   SafeAreaView,
   Alert,
-  ActivityIndicator
+  ActivityIndicator,
+  BackHandler
 } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { ProgressBar } from 'react-native-paper';
@@ -454,6 +455,26 @@ useEffect(() => {
     fetchAttendance();
   }, [fullName]);
   
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
+      Alert.alert(
+        'Exit App',
+        'Are you sure you want to exit the app?',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'OK', onPress: () => BackHandler.exitApp() },
+        ],
+        { cancelable: false }
+      );
+      return true;
+    });
+
+    // Use .remove() on the subscription object returned by addEventListener
+    return () => {
+      backHandler.remove();
+    };
+  }, []);
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>

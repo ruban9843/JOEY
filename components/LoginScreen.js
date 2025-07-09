@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, Image, Button, StyleSheet, TouchableOpacity, Dimensions, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, Image, Button, StyleSheet, TouchableOpacity, Dimensions, Alert, ActivityIndicator, KeyboardAvoidingView, Platform } from 'react-native';
 import ApiService from './ApiService'; // Adjust the path as necessary
 import AppData from './AppData'; // Import the AppData module
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -28,8 +28,7 @@ const LoginScreen = ({ navigation }) => {
 
                   setUser(parsedData.user); // Set the logged-in user
 
-
-                 navigation.navigate('HomeScreen'); // Navigate to HomeScreen if user data is found
+                 navigation.replace('HomeScreen'); // Use replace to prevent back navigation to Login
               }
           } catch (error) {
               console.error('Error loading user data:', error);
@@ -40,11 +39,10 @@ const LoginScreen = ({ navigation }) => {
 
       loadUserData();
   }, []);
+
   if (isLoading) {
       return <ActivityIndicator size="large" color="#0000ff" />;
   }
-
-  
 
   const handleLogin = async () => {
     try {
@@ -124,7 +122,7 @@ const LoginScreen = ({ navigation }) => {
       Alert.alert(
         "Login Successful",
         alertMessage,
-        [{ text: "OK", onPress: () => navigation.navigate('HomeScreen') }]
+        [{ text: "OK", onPress: () => navigation.replace('HomeScreen') }] // Use replace here as well
       );
     } catch (error) {
       console.error('Error displaying login success alert:', error);
@@ -132,52 +130,57 @@ const LoginScreen = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
-      <Image source={require('../assets/logo.png')} style={styles.logo} />
-      <Text style={styles.loginText}>Login</Text>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <View style={styles.container}>
+        <Image source={require('../assets/logo.png')} style={styles.logo} />
+        <Text style={styles.loginText}>Login</Text>
 
-      <Text style={styles.label}>Email Address</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Enter your e-mail here"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-      />
-
-      <Text style={styles.label}>Password</Text>
-      <View style={styles.passwordContainer}>
+        <Text style={styles.label}>Email Address</Text>
         <TextInput
-          style={styles.passwordInput}
-          placeholder="Enter your password here"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry={!isPasswordVisible}
+          style={styles.input}
+          placeholder="Enter your e-mail here"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
           autoCapitalize="none"
         />
-        <TouchableOpacity onPress={() => setIsPasswordVisible(!isPasswordVisible)}>
-          <Image
-            source={
-              isPasswordVisible
-                ? require('../assets/visibility.png')
-                : require('../assets/visibility_off.png')
-            }
-            style={styles.visibilityIcon}
+
+        <Text style={styles.label}>Password</Text>
+        <View style={styles.passwordContainer}>
+          <TextInput
+            style={styles.passwordInput}
+            placeholder="Enter your password here"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry={!isPasswordVisible}
+            autoCapitalize="none"
           />
+          <TouchableOpacity onPress={() => setIsPasswordVisible(!isPasswordVisible)}>
+            <Image
+              source={
+                isPasswordVisible
+                  ? require('../assets/visibility.png')
+                  : require('../assets/visibility_off.png')
+              }
+              style={styles.visibilityIcon}
+            />
+          </TouchableOpacity>
+        </View>
+
+        <Button
+          title="Login"
+          onPress={handleLogin}
+          color="#1B97BB"
+        />
+
+        <TouchableOpacity onPress={() => navigation.navigate('ForgotScreen')}>
+          <Text style={styles.forgotPassword}>Forgot Your Password? Click here</Text>
         </TouchableOpacity>
       </View>
-
-      <Button
-        title="Login"
-        onPress={handleLogin}
-        color="#1B97BB"
-      />
-
-      <TouchableOpacity onPress={() => navigation.navigate('ForgotScreen')}>
-        <Text style={styles.forgotPassword}>Forgot Your Password? Click here</Text>
-      </TouchableOpacity>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -239,3 +242,5 @@ const styles = StyleSheet.create({
 });
 
 export default LoginScreen;
+    
+

@@ -1,7 +1,7 @@
 import 'react-native-gesture-handler';
 import React from 'react';
-import { SafeAreaView, Image } from 'react-native';
-import { NavigationContainer, NavigationIndependentTree, StackActions } from '@react-navigation/native';
+import { SafeAreaView, Image, StyleSheet } from 'react-native';
+import { NavigationContainer, NavigationIndependentTree } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { TransitionPresets } from '@react-navigation/stack';
@@ -65,7 +65,7 @@ function MainTabs() {
               : require('../assets/ic_user.png');
           }
 
-          return <Image source={iconPath} style={{ width: 24, height: 24 }} />;
+          return <Image source={iconPath} style={styles.tabIcon} />;
         },
         tabBarActiveTintColor: '#1B97BB',
         tabBarInactiveTintColor: 'gray',
@@ -84,49 +84,57 @@ function MainTabs() {
 export default function App() {
   return (
     <NavigationIndependentTree>
-        <NavigationContainer independent={true} >
-            <SafeAreaView style={{ flex: 1 }} >
-              <StatusBar style="auto" />
-              <Stack.Navigator
-                initialRouteName="Welcome"
-                screenOptions={{
-                  headerShown: false,
-                  ...TransitionPresets.FadeFromBottomAndroid,
-                  gestureEnabled: true,
-                  gestureDirection: 'horizontal',
-                }}
-              >
-                {/* Authentication and Onboarding */}
-                <Stack.Screen name="Welcome" component={WelcomeScreen} />
-                <Stack.Screen name="Login" component={LoginScreen} />
-                <Stack.Screen name="ForgotScreen" component={ForgotScreen} />
-                <Stack.Screen name="OtpVerificationScreen" component={OtpVerificationScreen} />
-                <Stack.Screen name="ResetPasswordScreen" component={ResetPasswordScreen} />
+      <NavigationContainer independent={true} >
+        <SafeAreaView style={styles.safeArea}>
+          <StatusBar styles="auto" />
+          <Stack.Navigator
+            initialRouteName="Welcome"
+            screenOptions={{
+              headerShown: false,
+              ...TransitionPresets.FadeFromBottomAndroid,
+              gestureEnabled: true,
+              gestureDirection: 'horizontal',
+            }}
+          >
+            {/* Authentication and Onboarding */}
+            <Stack.Screen name="Welcome" component={WelcomeScreen} />
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="ForgotScreen" component={ForgotScreen} />
+            <Stack.Screen name="OtpVerificationScreen" component={OtpVerificationScreen} />
+            <Stack.Screen name="ResetPasswordScreen" component={ResetPasswordScreen} />
 
-                {/* Main Application */}
-                <Stack.Screen name="HomeScreen" component={MainTabs} />
-                <Stack.Screen name="Menu" component={MenuScreen} />
-                <Stack.Screen name="CrewMembers" component={CrewMembersScreen} />
-                <Stack.Screen name="SettingsScreen" component={SettingsScreen} />
-                <Stack.Screen name="ChangePasswordScreen" component={ChangePasswordScreen} />
-                <Stack.Screen name="PasswordRequirements" component={PasswordRequirements} />
-                <Stack.Screen name="SiblingsScreen" component={SiblingsScreen} />
-                <Stack.Screen name="ContactUsScreen" component={ContactUsScreen} />
-                <Stack.Screen name="FeedbackScreen" component={FeedbackScreen} />
-                <Stack.Screen name="CheckedInScreen" component={CheckedInScreen} />
-                <Stack.Screen name="JoeysDailyReportScreen" component={JoeysDailyReportScreen} />
-                <Stack.Screen name="StudentJoeysDailyReportScreen" component={StudentJoeysDailyReportScreen} />
-                <Stack.Screen name="ChildObservationScreen" component={ChildObservationScreen} />
-                <Stack.Screen name="StudentCheckedInScreen" component={StudentCheckedInScreen} />
-                <Stack.Screen name="StudentObsScreen" component={StudentObsScreen} />
-                <Stack.Screen name="TeacherWorkUpdatesScreen" component={TeacherWorkUpdatesScreen} />
-                <Stack.Screen name="AdminWorkUpdatesScreen" component={AdminWorkUpdatesScreen} />
-                <Stack.Screen name="EntryAnimation" component={EntryAnimation} />
-              </Stack.Navigator>
-            </SafeAreaView>
-         </NavigationContainer>
+            {/* Main Application */}
+            <Stack.Screen name="HomeScreen" component={MainTabs} />
+            <Stack.Screen name="Menu" component={MenuScreen} />
+            <Stack.Screen name="CrewMembers" component={CrewMembersScreen} />
+            <Stack.Screen name="SettingsScreen" component={SettingsScreen} />
+            <Stack.Screen name="ChangePasswordScreen" component={ChangePasswordScreen} />
+            <Stack.Screen name="PasswordRequirements" component={PasswordRequirements} />
+            <Stack.Screen name="SiblingsScreen" component={SiblingsScreen} />
+            <Stack.Screen name="ContactUsScreen" component={ContactUsScreen} />
+            <Stack.Screen name="FeedbackScreen" component={FeedbackScreen} />
+            <Stack.Screen name="CheckedInScreen" component={CheckedInScreen} />
+            <Stack.Screen name="JoeysDailyReportScreen" component={JoeysDailyReportScreen} />
+            <Stack.Screen name="StudentJoeysDailyReportScreen" component={StudentJoeysDailyReportScreen} />
+            <Stack.Screen name="ChildObservationScreen" component={ChildObservationScreen} />
+            <Stack.Screen name="StudentCheckedInScreen" component={StudentCheckedInScreen} />
+            <Stack.Screen name="StudentObsScreen" component={StudentObsScreen} />
+            <Stack.Screen name="TeacherWorkUpdatesScreen" component={TeacherWorkUpdatesScreen} />
+            <Stack.Screen name="AdminWorkUpdatesScreen" component={AdminWorkUpdatesScreen} />
+            <Stack.Screen name="EntryAnimation" component={EntryAnimation} />
+          </Stack.Navigator>
+        </SafeAreaView>
+      </NavigationContainer>
     </NavigationIndependentTree>
-    
   );
 };
- 
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+  },
+  tabIcon: {
+    width: 24,
+    height: 24,
+  },
+});

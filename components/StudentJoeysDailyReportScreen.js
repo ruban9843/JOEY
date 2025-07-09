@@ -7,6 +7,7 @@ const StudentJoeysDailyReportScreen = ({ navigation }) => {
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [latestRecord, setLatestRecord] = useState(null);
 
   const studentName = AppData.fullName; 
 
@@ -21,6 +22,29 @@ const StudentJoeysDailyReportScreen = ({ navigation }) => {
         setError(error.message);
         setLoading(false);
       });
+  }, [studentName]);
+
+
+  useEffect(() => {
+    const fetchAttendance = async () => {
+      try {
+        const response = await ApiService.getAttendance(studentName);
+        const records = response.data.attendanceRecords;
+
+        if (records && records.length > 0) {
+          // Sort by 'createdAt' to get the latest one
+          records.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          setLatestRecord(records[0]);
+          console.log('Latest Record:', records[0]);
+        }
+      } catch (err) {
+        setError('Failed to fetch attendance');
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchAttendance();
   }, [studentName]);
 
   if (loading) {
@@ -51,7 +75,7 @@ const StudentJoeysDailyReportScreen = ({ navigation }) => {
       {/* Background for the Report Section */}
       <View style={styles.backgroundContainer}>
         {/* Report Section */}
-        {reportData && (
+        {(latestRecord && latestRecord.status === 'present' && reportData) ? (
           <View style={styles.reportContainer}>
             {reportData.studentId && <Text style={styles.reportField}>Student ID: {reportData.studentId}</Text>}
             {reportData.studentName && <Text style={styles.reportField}>Student Name: {reportData.studentName}</Text>}
@@ -65,7 +89,10 @@ const StudentJoeysDailyReportScreen = ({ navigation }) => {
             {reportData.circleTimeActivity && <Text style={styles.reportField}>Circle Time Activity: {reportData.circleTimeActivity}</Text>}
             {reportData.dateTime && <Text style={styles.reportField}>Date & Time: {new Date(reportData.dateTime).toLocaleString()}</Text>}
           </View>
+        ) : (
+          <Text style={styles.errorText}>No report available for today.</Text>
         )}
+        
       </View>
     </SafeAreaView>
   );

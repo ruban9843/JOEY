@@ -10,8 +10,10 @@ const StudentObsScreen = () => {
   const [observationData, setObservationData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [latestRecord, setLatestRecord] = useState(null);
 
   const fullName = AppData.getFullName();
+  const studentName = AppData.fullName; 
 
   useEffect(() => {
     const fetchObservations = async () => {
@@ -36,6 +38,28 @@ const StudentObsScreen = () => {
     fetchObservations();
   }, [fullName]);
 
+  useEffect(() => {
+    const fetchAttendance = async () => {
+      try {
+        const response = await ApiService.getAttendance(studentName);
+        const records = response.data.attendanceRecords;
+
+        if (records && records.length > 0) {
+          // Sort by 'createdAt' to get the latest one
+          records.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          setLatestRecord(records[0]);
+          console.log('Latest Record:', records[0]);
+        }
+      } catch (err) {
+        setError('Failed to fetch attendance');
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchAttendance();
+  }, [studentName]);
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
@@ -53,7 +77,7 @@ const StudentObsScreen = () => {
         <ActivityIndicator size="large" color="#1B96BA" />
       ) : error ? (
         <Text style={styles.errorText}>{error}</Text>
-      ) : observationData ? ( // Check if observationData is not null
+      ) : latestRecord && latestRecord.status === 'present' && observationData ? (
         <ScrollView>
           <View style={styles.backgroundContainer}>
             <View style={styles.reportContainer}>
@@ -66,7 +90,7 @@ const StudentObsScreen = () => {
           </View>
         </ScrollView>
       ) : (
-        <Text>No observation records found.</Text>
+        <Text style={styles.errorText}>YOUR CHILD IS NOT PRESENT</Text>
       )}
     </SafeAreaView>
   );
@@ -114,6 +138,12 @@ const styles = StyleSheet.create({
     color: '#1B96BA',
     fontSize: 16,
     marginBottom: 8,
+  },
+  errorText: {
+    color: 'red',
+    fontSize: 18,
+    marginTop:50,
+    textAlign: 'center',
   },
 });
 
